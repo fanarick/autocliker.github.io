@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "minecraft:block/dripstone_block"
-  },
-  "render_type": "minecraft:translucent"
-}

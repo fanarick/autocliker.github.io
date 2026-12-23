@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "fanarick_xray",
+  "version": "${version}",
+  "name": "Fanarick X-Ray",
+  "description": "Client-side X-Ray rendering for Minecraft 1.20.1.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.fanarick.xray.XrayClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "fabric-api": "*",
+    "minecraft": "1.20.1",
+    "java": ">=17"
+  }
+}

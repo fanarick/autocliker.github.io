@@ -1,0 +1,40 @@
+name: Build Fabric X-Ray 1.20.1
+
+on:
+  push:
+    paths:
+      - "fabric-xray-1.20.1/**"
+      - ".github/workflows/build-xray.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.6
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.6"
+
+      - name: Build mod
+        working-directory: fabric-xray-1.20.1
+        run: gradle build
+
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: xray-fabric-1.20.1
+          path: fabric-xray-1.20.1/build/libs/*-1.0.0.jar
+          if-no-files-found: error
