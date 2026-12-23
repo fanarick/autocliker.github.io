@@ -8,7 +8,8 @@ Press **X** to switch X-Ray on and off.
 - Each texture keeps its original outer **2-pixel border** fully visible.
 - Vanilla RGB texture detail is preserved.
 - Ores stay fully visible.
-- Turning X-Ray off restores the normal opaque block render layer.
+- Fullbright is active only while X-Ray is on, making ores visible in dark caves.
+- Turning X-Ray off restores normal Minecraft lighting and opaque block rendering.
 
 The mod generates the altered textures from the official Minecraft 1.20.1 client JAR during the build. No placeholder textures are used.
 
@@ -22,9 +23,9 @@ The mod generates the altered textures from the official Minecraft 1.20.1 client
 ## Install
 
 1. Remove older Fanarick X-Ray JAR files from `.minecraft/mods`.
-2. Put `xray-fabric-1.20.1-1.3.0.jar` in `.minecraft/mods`.
+2. Put `xray-fabric-1.20.1-1.4.0.jar` in `.minecraft/mods`.
 3. Make sure Fabric API for Minecraft 1.20.1 is also in `.minecraft/mods`.
 4. Launch the Fabric 1.20.1 profile.
-5. Press **X** to toggle X-Ray.
+5. Press **X** to toggle X-Ray and fullbright together.
 
 The key can be changed in **Options → Controls → Key Binds → Fanarick X-Ray**.

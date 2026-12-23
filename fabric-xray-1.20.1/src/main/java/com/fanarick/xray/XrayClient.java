@@ -13,11 +13,13 @@ import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
 import com.fanarick.xray.mixin.WorldRendererAccessor;
+import com.fanarick.xray.mixin.LightmapTextureManagerAccessor;
 
 public final class XrayClient implements ClientModInitializer {
     private static final Set<Block> HIDDEN_TERRAIN = Set.of(
@@ -121,6 +123,10 @@ public final class XrayClient implements ClientModInitializer {
     private static void toggle(MinecraftClient client) {
         enabled = !enabled;
         applyRenderLayers();
+
+        LightmapTextureManager lightmap = client.gameRenderer.getLightmapTextureManager();
+        ((LightmapTextureManagerAccessor) lightmap).fanarickXray$setDirty(true);
+        lightmap.update(1.0F);
 
         if (client.world != null && client.player != null && client.worldRenderer != null) {
             WorldRendererAccessor renderer = (WorldRendererAccessor) client.worldRenderer;
