@@ -21,7 +21,101 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
+// Textures are generated from the matching vanilla client JAR. The RGB values
+// stay untouched: only alpha changes (5% interior, original 2px perimeter).
+def xrayTextureNames = [
+    "stone", "granite", "polished_granite", "diorite", "polished_diorite",
+    "andesite", "polished_andesite", "deepslate", "deepslate_top",
+    "cobbled_deepslate", "polished_deepslate", "deepslate_bricks",
+    "deepslate_tiles", "reinforced_deepslate_bottom",
+    "reinforced_deepslate_side", "reinforced_deepslate_top",
+    "tuff", "calcite", "dripstone_block", "netherrack", "blackstone",
+    "polished_blackstone", "polished_blackstone_bricks", "basalt_side",
+    "basalt_top", "polished_basalt_side", "polished_basalt_top",
+    "smooth_basalt", "end_stone", "gravel", "dirt", "coarse_dirt",
+    "rooted_dirt", "grass_block_side", "grass_block_side_overlay",
+    "grass_block_top", "podzol_side", "podzol_top", "mycelium_side",
+    "mycelium_top", "sand", "red_sand", "sandstone",
+    "sandstone_top", "sandstone_bottom", "chiseled_sandstone",
+    "cut_sandstone", "red_sandstone", "red_sandstone_top",
+    "red_sandstone_bottom", "chiseled_red_sandstone",
+    "cut_red_sandstone", "clay", "mud", "packed_mud", "mud_bricks"
+]
+
+def generatedXrayResources = layout.buildDirectory.dir("generated/xrayTextures")
+
+tasks.register("generateXrayTextures") {
+    def clientJarProperty = providers.gradleProperty("minecraftClientJar")
+    inputs.property("minecraftClientJar", clientJarProperty.orElse("not-provided"))
+    outputs.dir(generatedXrayResources)
+
+    doLast {
+        if (!clientJarProperty.isPresent()) {
+            throw new GradleException("Pass -PminecraftClientJar=/path/to/1.20.1/client.jar")
+        }
+
+        File clientJar = file(clientJarProperty.get())
+        if (!clientJar.isFile()) {
+            throw new GradleException("Minecraft client JAR not found: ${clientJar}")
+        }
+
+        File outputRoot = generatedXrayResources.get().asFile
+        java.util.zip.ZipFile zip = new java.util.zip.ZipFile(clientJar)
+
+        try {
+            xrayTextureNames.each { textureName ->
+                String entryName = "assets/minecraft/textures/block/${textureName}.png"
+                def entry = zip.getEntry(entryName)
+                if (entry == null) {
+                    throw new GradleException("Missing vanilla texture in client JAR: ${entryName}")
+                }
+
+                def input = zip.getInputStream(entry)
+                java.awt.image.BufferedImage image
+                try {
+                    image = javax.imageio.ImageIO.read(input)
+                } finally {
+                    input.close()
+                }
+
+                if (image == null) {
+                    throw new GradleException("Could not decode vanilla texture: ${entryName}")
+                }
+
+                int width = image.getWidth()
+                int height = image.getHeight()
+                for (int y = 0; y < height; y++) {
+                    for (int x = 0; x < width; x++) {
+                        int argb = image.getRGB(x, y)
+                        int originalAlpha = (argb >>> 24) & 0xFF
+                        if (originalAlpha == 0) {
+                            continue
+                        }
+
+                        boolean edge = x < 2 || y < 2 || x >= width - 2 || y >= height - 2
+                        int newAlpha = edge
+                            ? originalAlpha
+                            : Math.max(1, Math.round(originalAlpha * 0.05f))
+                        image.setRGB(x, y, (argb & 0x00FFFFFF) | (newAlpha << 24))
+                    }
+                }
+
+                File output = new File(outputRoot, entryName)
+                output.parentFile.mkdirs()
+                if (!javax.imageio.ImageIO.write(image, "png", output)) {
+                    throw new GradleException("Could not write generated texture: ${output}")
+                }
+            }
+        } finally {
+            zip.close()
+        }
+    }
+}
+
+sourceSets.main.resources.srcDir(generatedXrayResources)
+
 processResources {
+    dependsOn tasks.named("generateXrayTextures")
     inputs.property "version", project.version
     filesMatching("fabric.mod.json") {
         expand "version": project.version

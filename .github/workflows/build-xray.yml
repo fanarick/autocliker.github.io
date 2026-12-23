@@ -28,13 +28,19 @@ jobs:
         with:
           gradle-version: "8.6"
 
-      - name: Build mod
+      - name: Download Minecraft 1.20.1 client assets
+        run: |
+          curl --fail --location --retry 3 \
+            https://piston-data.mojang.com/v1/objects/0c3ec587af28e5a785c0b4a7b8a30f9a8f78f838/client.jar \
+            --output "${RUNNER_TEMP}/minecraft-1.20.1-client.jar"
+
+      - name: Build mod and generate X-Ray textures
         working-directory: fabric-xray-1.20.1
-        run: gradle build
+        run: gradle build -PminecraftClientJar="${RUNNER_TEMP}/minecraft-1.20.1-client.jar"
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: xray-fabric-1.20.1
-          path: fabric-xray-1.20.1/build/libs/*-1.2.0.jar
+          path: fabric-xray-1.20.1/build/libs/*-1.3.0.jar
           if-no-files-found: error

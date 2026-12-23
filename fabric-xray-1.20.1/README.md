@@ -1,8 +1,16 @@
 # Fanarick X-Ray — Minecraft Java 1.20.1 / Fabric
 
-Client-side X-Ray mod. Press **X** in a world to hide or show common terrain blocks instantly. A status message appears above the hotbar.
+Press **X** to switch X-Ray on and off.
 
-This version hides selected terrain blocks during block rendering rather than replacing Minecraft's vanilla textures. When X-Ray is off, the blocks render normally again.
+## X-Ray appearance
+
+- Terrain texture interiors: **5% opacity**.
+- Each texture keeps its original outer **2-pixel border** fully visible.
+- Vanilla RGB texture detail is preserved.
+- Ores stay fully visible.
+- Turning X-Ray off restores the normal opaque block render layer.
+
+The mod generates the altered textures from the official Minecraft 1.20.1 client JAR during the build. No placeholder textures are used.
 
 ## Requirements
 
@@ -14,7 +22,7 @@ This version hides selected terrain blocks during block rendering rather than re
 ## Install
 
 1. Remove older Fanarick X-Ray JAR files from `.minecraft/mods`.
-2. Put `xray-fabric-1.20.1-1.2.0.jar` in `.minecraft/mods`.
+2. Put `xray-fabric-1.20.1-1.3.0.jar` in `.minecraft/mods`.
 3. Make sure Fabric API for Minecraft 1.20.1 is also in `.minecraft/mods`.
 4. Launch the Fabric 1.20.1 profile.
 5. Press **X** to toggle X-Ray.

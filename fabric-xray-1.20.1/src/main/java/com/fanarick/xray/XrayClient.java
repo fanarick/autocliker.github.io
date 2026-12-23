@@ -5,15 +5,17 @@ import java.util.Set;
 import org.lwjgl.glfw.GLFW;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.client.util.InputUtil;
 
 import com.fanarick.xray.mixin.WorldRendererAccessor;
 
@@ -100,6 +102,8 @@ public final class XrayClient implements ClientModInitializer {
             "category.fanarick_xray"
         ));
 
+        applyRenderLayers();
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleKey.wasPressed()) {
                 if (client.currentScreen == null) {
@@ -109,8 +113,14 @@ public final class XrayClient implements ClientModInitializer {
         });
     }
 
+    private static void applyRenderLayers() {
+        RenderLayer layer = enabled ? RenderLayer.getTranslucent() : RenderLayer.getSolid();
+        BlockRenderLayerMap.INSTANCE.putBlocks(layer, HIDDEN_TERRAIN.toArray(new Block[0]));
+    }
+
     private static void toggle(MinecraftClient client) {
         enabled = !enabled;
+        applyRenderLayers();
 
         if (client.world != null && client.player != null && client.worldRenderer != null) {
             WorldRendererAccessor renderer = (WorldRendererAccessor) client.worldRenderer;
