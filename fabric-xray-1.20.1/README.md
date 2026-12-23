@@ -1,38 +1,23 @@
 # Fanarick X-Ray — Minecraft Java 1.20.1 / Fabric
 
-This is a **client-side Fabric mod**, not a resource pack. It makes common terrain blocks translucent while leaving ore blocks visible.
+This is a client-side Fabric mod. It makes common terrain blocks translucent and forces ore faces hidden by adjacent terrain to render, so ores can actually be seen through stone.
 
 ## Requirements
 
-- Minecraft Java Edition **1.20.1**
-- Fabric Loader for Minecraft 1.20.1
+- Minecraft Java Edition 1.20.1
+- Fabric Loader 0.15+
 - Fabric API for Minecraft 1.20.1
-- Java 17 (required by the mod runtime)
+- Java 17+
 
-## Get the mod JAR
+## Build
 
-The repository builds the mod automatically with GitHub Actions:
-
-1. Open the repository's **Actions** tab.
-2. Select **Build Fabric X-Ray 1.20.1**.
-3. Open the latest successful run.
-4. Under **Artifacts**, download **xray-fabric-1.20.1** and extract the JAR.
-
-You can also open the workflow directly:
-https://github.com/fanarick/autocliker.github.io/actions/workflows/build-xray.yml
+Open the **Actions** tab and run **Build Fabric X-Ray 1.20.1**. Download the `xray-fabric-1.20.1` artifact from the successful run.
 
 ## Install
 
-1. Close Minecraft.
-2. Remove the old broken **X-Ray 1.20.1** resource pack from `.minecraft/resourcepacks` (and remove it from the enabled column in the Resource Packs menu).
-3. Put the downloaded `xray-fabric-1.20.1-1.0.0.jar` into `.minecraft/mods`.
-4. Make sure the Fabric API JAR for Minecraft 1.20.1 is also in `.minecraft/mods`.
-5. Launch the **Fabric 1.20.1** profile.
+1. Remove the old broken X-Ray resource pack from `.minecraft/resourcepacks`.
+2. Put the mod JAR into `.minecraft/mods`.
+3. Put Fabric API for Minecraft 1.20.1 into the same `mods` folder.
+4. Launch the Fabric 1.20.1 profile.
 
-The X-Ray effect is enabled automatically when the client starts. This first version has no toggle key.
-
-## Notes
-
-- This is a client-side visual mod. It does not change the world or mine blocks.
-- Some servers prohibit X-Ray; follow the server rules.
-- The old folder `xray-1.20.1` is deprecated and must not be enabled as a resource pack.
+X-Ray is enabled automatically. This version makes vanilla ore blocks visible through the listed terrain blocks. It does not change or mine blocks.

@@ -10,6 +10,9 @@
       "com.fanarick.xray.XrayClient"
     ]
   },
+  "mixins": [
+    "fanarick_xray.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.15.0",
     "fabric-api": "*",
