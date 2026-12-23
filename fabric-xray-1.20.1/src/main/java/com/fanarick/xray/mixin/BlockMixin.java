@@ -24,7 +24,7 @@ public abstract class BlockMixin {
     ) {
         if (XrayClient.isEnabled()
             && XrayClient.isOre(state.getBlock())
-            && XrayClient.isTransparentTerrain(world.getBlockState(otherPos).getBlock())) {
+            && XrayClient.isHiddenTerrain(world.getBlockState(otherPos).getBlock())) {
             cir.setReturnValue(true);
         }
     }

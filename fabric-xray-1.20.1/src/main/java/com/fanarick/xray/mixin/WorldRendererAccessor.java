@@ -8,4 +8,10 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface WorldRendererAccessor {
     @Invoker("scheduleTerrainUpdate")
     void fanarickXray$scheduleTerrainUpdate();
+
+    @Invoker("scheduleBlockRenders")
+    void fanarickXray$scheduleBlockRenders(
+        int minX, int minY, int minZ,
+        int maxX, int maxY, int maxZ
+    );
 }

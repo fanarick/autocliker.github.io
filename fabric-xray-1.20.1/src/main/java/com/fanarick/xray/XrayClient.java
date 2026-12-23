@@ -5,25 +5,20 @@ import java.util.Set;
 import org.lwjgl.glfw.GLFW;
 
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.text.Text;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.client.util.InputUtil;
-import net.minecraft.text.Text;
 
 import com.fanarick.xray.mixin.WorldRendererAccessor;
 
-/**
- * Client-side X-Ray toggle for Minecraft 1.20.1.
- * Press X to switch between translucent terrain and normal terrain.
- */
 public final class XrayClient implements ClientModInitializer {
-    private static final Set<Block> TRANSPARENT_TERRAIN = Set.of(
+    private static final Set<Block> HIDDEN_TERRAIN = Set.of(
         Blocks.STONE,
         Blocks.GRANITE,
         Blocks.POLISHED_GRANITE,
@@ -105,8 +100,6 @@ public final class XrayClient implements ClientModInitializer {
             "category.fanarick_xray"
         ));
 
-        applyRenderLayer();
-
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleKey.wasPressed()) {
                 if (client.currentScreen == null) {
@@ -118,10 +111,21 @@ public final class XrayClient implements ClientModInitializer {
 
     private static void toggle(MinecraftClient client) {
         enabled = !enabled;
-        applyRenderLayer();
 
-        if (client.worldRenderer != null) {
-            ((WorldRendererAccessor) client.worldRenderer).fanarickXray$scheduleTerrainUpdate();
+        if (client.world != null && client.player != null && client.worldRenderer != null) {
+            WorldRendererAccessor renderer = (WorldRendererAccessor) client.worldRenderer;
+            renderer.fanarickXray$scheduleTerrainUpdate();
+
+            int radius = (client.options.getViewDistance().getValue() + 1) * 16;
+            BlockPos playerPos = client.player.getBlockPos();
+            renderer.fanarickXray$scheduleBlockRenders(
+                playerPos.getX() - radius,
+                client.world.getBottomY(),
+                playerPos.getZ() - radius,
+                playerPos.getX() + radius,
+                client.world.getTopY(),
+                playerPos.getZ() + radius
+            );
         }
 
         if (client.player != null) {
@@ -134,13 +138,6 @@ public final class XrayClient implements ClientModInitializer {
         }
     }
 
-    private static void applyRenderLayer() {
-        BlockRenderLayerMap.INSTANCE.putBlocks(
-            enabled ? RenderLayer.getTranslucent() : RenderLayer.getSolid(),
-            TRANSPARENT_TERRAIN.toArray(new Block[0])
-        );
-    }
-
     public static boolean isEnabled() {
         return enabled;
     }
@@ -149,7 +146,7 @@ public final class XrayClient implements ClientModInitializer {
         return ORES.contains(block);
     }
 
-    public static boolean isTransparentTerrain(Block block) {
-        return TRANSPARENT_TERRAIN.contains(block);
+    public static boolean isHiddenTerrain(Block block) {
+        return HIDDEN_TERRAIN.contains(block);
     }
 }

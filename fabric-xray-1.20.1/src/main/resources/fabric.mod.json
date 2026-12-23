@@ -3,7 +3,7 @@
   "id": "fanarick_xray",
   "version": "${version}",
   "name": "Fanarick X-Ray",
-  "description": "Client-side X-Ray rendering for Minecraft 1.20.1.",
+  "description": "Toggleable client-side X-Ray rendering for Minecraft 1.20.1.",
   "environment": "client",
   "entrypoints": {
     "client": [
