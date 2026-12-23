@@ -1,0 +1,6 @@
+{
+  "key.fanarick_xray.toggle": "Toggle X-Ray",
+  "category.fanarick_xray": "Fanarick X-Ray",
+  "message.fanarick_xray.enabled": "X-Ray: ON",
+  "message.fanarick_xray.disabled": "X-Ray: OFF"
+}

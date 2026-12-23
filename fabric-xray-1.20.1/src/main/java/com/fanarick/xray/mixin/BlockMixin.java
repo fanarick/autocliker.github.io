@@ -11,10 +11,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Vanilla normally omits an ore face when solid stone touches it.
- * Force that face into the terrain mesh when the neighbor is X-Ray terrain.
- */
 @Mixin(Block.class)
 public abstract class BlockMixin {
     @Inject(method = "shouldDrawSide", at = @At("HEAD"), cancellable = true)
@@ -26,7 +22,8 @@ public abstract class BlockMixin {
         BlockPos otherPos,
         CallbackInfoReturnable<Boolean> cir
     ) {
-        if (XrayClient.isOre(state.getBlock())
+        if (XrayClient.isEnabled()
+            && XrayClient.isOre(state.getBlock())
             && XrayClient.isTransparentTerrain(world.getBlockState(otherPos).getBlock())) {
             cir.setReturnValue(true);
         }

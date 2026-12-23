@@ -2,15 +2,25 @@ package com.fanarick.xray;
 
 import java.util.Set;
 
+import org.lwjgl.glfw.GLFW;
+
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.text.Text;
+
+import com.fanarick.xray.mixin.WorldRendererAccessor;
 
 /**
- * Client-side X-Ray: terrain is translucent and ore faces next to terrain
- * are forced into the chunk mesh by BlockMixin.
+ * Client-side X-Ray toggle for Minecraft 1.20.1.
+ * Press X to switch between translucent terrain and normal terrain.
  */
 public final class XrayClient implements ClientModInitializer {
     private static final Set<Block> TRANSPARENT_TERRAIN = Set.of(
@@ -83,12 +93,56 @@ public final class XrayClient implements ClientModInitializer {
         Blocks.ANCIENT_DEBRIS
     );
 
+    private static boolean enabled = true;
+    private static KeyBinding toggleKey;
+
     @Override
     public void onInitializeClient() {
+        toggleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+            "key.fanarick_xray.toggle",
+            InputUtil.Type.KEYSYM,
+            GLFW.GLFW_KEY_X,
+            "category.fanarick_xray"
+        ));
+
+        applyRenderLayer();
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (toggleKey.wasPressed()) {
+                if (client.currentScreen == null) {
+                    toggle(client);
+                }
+            }
+        });
+    }
+
+    private static void toggle(MinecraftClient client) {
+        enabled = !enabled;
+        applyRenderLayer();
+
+        if (client.worldRenderer != null) {
+            ((WorldRendererAccessor) client.worldRenderer).fanarickXray$scheduleTerrainUpdate();
+        }
+
+        if (client.player != null) {
+            client.player.sendMessage(
+                Text.translatable(enabled
+                    ? "message.fanarick_xray.enabled"
+                    : "message.fanarick_xray.disabled"),
+                true
+            );
+        }
+    }
+
+    private static void applyRenderLayer() {
         BlockRenderLayerMap.INSTANCE.putBlocks(
-            RenderLayer.getTranslucent(),
+            enabled ? RenderLayer.getTranslucent() : RenderLayer.getSolid(),
             TRANSPARENT_TERRAIN.toArray(new Block[0])
         );
+    }
+
+    public static boolean isEnabled() {
+        return enabled;
     }
 
     public static boolean isOre(Block block) {
