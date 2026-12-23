@@ -114,6 +114,10 @@ tasks.register("generateXrayTextures") {
 
 sourceSets.main.resources.srcDir(generatedXrayResources)
 
+tasks.named("sourcesJar") {
+    dependsOn tasks.named("generateXrayTextures")
+}
+
 processResources {
     dependsOn tasks.named("generateXrayTextures")
     inputs.property "version", project.version
