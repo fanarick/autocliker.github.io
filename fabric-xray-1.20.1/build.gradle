@@ -38,7 +38,7 @@ def xrayTextureNames = [
     "obsidian", "crying_obsidian", "prismarine", "prismarine_bricks",
     "dark_prismarine", "quartz_block_side", "quartz_block_top",
     "quartz_block_bottom", "chiseled_quartz_block", "chiseled_quartz_block_top",
-    "quartz_bricks", "smooth_quartz", "bricks",
+    "quartz_bricks", "bricks",
     "polished_blackstone", "polished_blackstone_bricks", "basalt_side",
     "basalt_top", "polished_basalt_side", "polished_basalt_top",
     "smooth_basalt", "end_stone", "gravel", "dirt", "coarse_dirt",
